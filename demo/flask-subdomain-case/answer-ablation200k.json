@@ -1,0 +1,14 @@
+{
+  "culprit_commits": [
+    {
+      "hash": "unknown",
+      "why": "The supplied snapshot does not include git history or commit hashes, so I cannot cite an exact hash. The faulty behavior comes from the long-standing SERVER_NAME handling in Flask.create_url_adapter, specifically the combination introduced when explicit subdomain matching was added (referenced in CHANGES as PR 2635): subdomain matching was made optional, but SERVER_NAME continued to be passed unconditionally to Werkzeug's bind_to_environ."
+    }
+  ],
+  "root_cause": "Flask.create_url_adapter always passes SERVER_NAME into werkzeug.routing.Map.bind_to_environ. When subdomain_matching is False, Flask also pins subdomain to the map's default, but Werkzeug still treats the supplied SERVER_NAME as the authoritative host. That overrides or constrains the Host header even though Flask is not doing subdomain matching, so requests to other hosts do not reach the default route. With host_matching=True, the same unconditional SERVER_NAME argument interferes with host-based rule selection. SERVER_NAME should only be supplied when subdomain_matching is actually enabled.",
+  "files_changed": [
+    "src/flask/app.py"
+  ],
+  "patch": "diff --git a/src/flask/app.py b/src/flask/app.py\n--- a/src/flask/app.py\n+++ b/src/flask/app.py\n@@ -520,13 +520,15 @@\n         if request is not None:\n             # If subdomain matching is disabled (the default), use the\n             # default subdomain in all cases. This should be the default\n             # in Werkzeug but it currently does not have that feature.\n             if not self.subdomain_matching:\n                 subdomain = self.url_map.default_subdomain or None\n+                server_name = None\n             else:\n                 subdomain = None\n+                server_name = self.config[\"SERVER_NAME\"]\n \n             return self.url_map.bind_to_environ(\n                 request.environ,\n-                server_name=self.config[\"SERVER_NAME\"],\n+                server_name=server_name,\n                 subdomain=subdomain,\n             )\n",
+  "confidence": 0.7
+}

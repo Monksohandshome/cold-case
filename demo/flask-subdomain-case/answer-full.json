@@ -1,0 +1,18 @@
+{
+  "culprit_commits": [
+    {
+      "hash": "8cec2010",
+      "why": "Changed subdomain matching to be opt-in, but left create_url_adapter passing SERVER_NAME to Werkzeug and allowed Werkzeug to infer a subdomain from the Host header when matching was disabled."
+    },
+    {
+      "hash": "82f0d120",
+      "why": "Introduced/adjusted the bind_to_environ subdomain argument using `default_subdomain or None`; `None` tells Werkzeug to derive the subdomain from the request Host, so subdomain rules still matched when subdomain_matching was False."
+    }
+  ],
+  "root_cause": "`Flask.create_url_adapter` always supplied `SERVER_NAME` to `Map.bind_to_environ`, making the configured name authoritative for the Host even when neither subdomain matching nor host matching was enabled. Separately, when subdomain matching was disabled it passed `subdomain=default_subdomain or None`; because `None` means 'infer from Host' in Werkzeug, a request such as `abc.example.test` was still routed as subdomain `abc`. With host matching enabled, forcing the Host to `example.test` also prevented `abc.example.test` from matching the host rule `<name>.example.test`.",
+  "files_changed": [
+    "src/flask/app.py"
+  ],
+  "patch": "diff --git a/src/flask/app.py b/src/flask/app.py\n--- a/src/flask/app.py\n+++ b/src/flask/app.py\n@@ -2146,14 +2146,14 @@ class Flask(App):\n         if request is not None:\n             # If subdomain matching is disabled (the default), use the\n             # default subdomain in all cases. This should be the default\n             # in Werkzeug but it currently does not have that feature.\n             if not self.subdomain_matching:\n-                subdomain = self.url_map.default_subdomain or None\n+                subdomain = self.url_map.default_subdomain\n             else:\n                 subdomain = None\n \n             return self.url_map.bind_to_environ(\n                 request.environ,\n-                server_name=self.config[\"SERVER_NAME\"],\n+                server_name=self.config[\"SERVER_NAME\"] if self.subdomain_matching else None,\n                 subdomain=subdomain,\n             )\n",
+  "confidence": 0.74
+}

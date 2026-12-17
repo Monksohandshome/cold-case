@@ -1,0 +1,7 @@
+.flask.pack.txt
+flask.pack.txt
+*.pack.txt
+SUBMIT.md
+AUDIT-ASTRA.md
+__pycache__/
+.pytest_cache/

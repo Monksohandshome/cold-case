@@ -1,0 +1,31 @@
+{
+  "case": "pallets/flask subdomain_matching, snapshot 07c7d573 (2024-11-08), held-out fix 4995a775",
+  "pack": {
+    "commits_src_tests": 932,
+    "commits_repo_total": 5359,
+    "chars": 5531653,
+    "manifest_entries": 225
+  },
+  "investigate": {
+    "prompt_tokens": 1499287,
+    "wall_s": 263.2,
+    "culprits": [
+      "8cec2010 (2018-02-19)",
+      "82f0d120 (2018-02-23)"
+    ],
+    "file_hit": true,
+    "tests": "3/4 passed"
+  },
+  "repair": {
+    "prompt_tokens": 1500169,
+    "cached_tokens": 1500160,
+    "wall_s": 135.7,
+    "tests": "4/4 passed",
+    "red_to_green": true
+  },
+  "ablation_200k": {
+    "prompt_tokens": 194671,
+    "culprit": "unknown (history not in window)",
+    "tests": "4/4 passed from snapshot alone"
+  }
+}

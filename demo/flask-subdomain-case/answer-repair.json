@@ -1,0 +1,18 @@
+{
+  "culprit_commits": [
+    {
+      "hash": "8cec2010c0564bbd6e1f9cd8881404f70178247f",
+      "why": "Made subdomain matching opt-in, but create_url_adapter still supplied SERVER_NAME to Werkzeug on every request, so the configured name continued to influence routing even when neither subdomain nor host matching was intended."
+    },
+    {
+      "hash": "82f0d120deb9ea52237d95a14a4a619b01d06f80",
+      "why": "Passed `default_subdomain or None` as Werkzeug's subdomain argument. Werkzeug interprets `None` as 'infer the subdomain from the Host header', so subdomain rules could still match when subdomain_matching was disabled."
+    }
+  ],
+  "root_cause": "`Flask.create_url_adapter` always called `url_map.bind_to_environ` with `SERVER_NAME`, and when subdomain matching was disabled it passed `default_subdomain or None`. Werkzeug treats `subdomain=None` as a request to derive the subdomain from the Host header, so a request such as `abc.example.test` could still be routed as subdomain `abc`. With host matching enabled, passing `SERVER_NAME` (and potentially a subdomain) overrides the actual Host header, so host-based rules such as `<name>.example.test` could not match `abc.example.test`, and a non-None subdomain can raise Werkzeug's 'host matching enabled and a subdomain was provided' error.",
+  "files_changed": [
+    "src/flask/app.py"
+  ],
+  "patch": "diff --git a/src/flask/app.py b/src/flask/app.py\n--- a/src/flask/app.py\n+++ b/src/flask/app.py\n@@ -650,8 +650,13 @@\n         if request is not None:\n+            # Host matching uses the request's Host header directly. Passing\n+            # SERVER_NAME or a subdomain would override it.\n+            if self.url_map.host_matching:\n+                return self.url_map.bind_to_environ(request.environ)\n+\n             # If subdomain matching is disabled (the default), use the\n             # default subdomain in all cases. This should be the default\n             # in Werkzeug but it currently does not have that feature.\n             if not self.subdomain_matching:\n-                subdomain = self.url_map.default_subdomain or None\n+                subdomain = self.url_map.default_subdomain\n             else:\n                 subdomain = None\n",
+  "confidence": 0.82
+}

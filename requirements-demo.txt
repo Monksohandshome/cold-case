@@ -1,0 +1,2 @@
+# Pinned for the demo's 2024 Flask snapshot; pytest 9.x fails on it.
+pytest==8.3.5

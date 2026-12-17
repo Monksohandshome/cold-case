@@ -1,0 +1,8 @@
+{
+  "applied_patch": true,
+  "tests_before_exit": 1,
+  "tests_after_exit": 1,
+  "red_to_green": false,
+  "tail": "ionchanged:: 0.15\n            ``path_info`` defaults to ``'/'`` if ``None``.\n    \n        .. versionchanged:: 0.8\n            ``query_args`` can be a string.\n    \n        .. versionchanged:: 0.7\n            Added ``query_args``.\n        \"\"\"\n        server_name = server_name.lower()\n        if self.host_matching:\n            if subdomain is not None:\n>               raise RuntimeError(\"host matching enabled and a subdomain was provided\")\nE               RuntimeError: host matching enabled and a subdomain was provided\n\n../cc/venv/lib/python3.12/site-packages/werkzeug/routing/map.py:225: RuntimeError\n=========================== short test summary info ============================\nFAILED tests/test_basic.py::test_server_name_matching[False-True-default-abc-default]\n1 failed, 3 passed in 0.23s\n",
+  "workdir": "/tmp/coldcase-verify-1797371151"
+}
